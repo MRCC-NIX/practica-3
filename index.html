@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TUTORIZA - Plataforma de Búsqueda y Reserva de Tutorías</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="encabezado">
+        <div class="contenedor encabezado-contenido">
+            <div>
+                <h1>TUTORIZA</h1>
+                <p>Plataforma universitaria de búsqueda y reserva de tutorías académicas</p>
+            </div>
+            <div class="atajos-info">
+                <span>Atajos: <kbd>/</kbd> buscar · <kbd>Esc</kbd> cerrar perfil</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <section class="panel" id="seccionFiltros">
+            <div class="panel-cabecera">
+                <h2>Catálogo de tutores</h2>
+                <span class="contador" id="contadorTutores">0 tutores encontrados</span>
+            </div>
+
+            <div class="barra-filtros">
+                <div class="campo-grupo campo-busqueda">
+                    <label for="buscador">Buscar por nombre o especialidad</label>
+                    <input type="text" id="buscador" placeholder="Ej: Carlos, Programación, Cálculo...">
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="filtroEspecialidad">Especialidad</label>
+                    <select id="filtroEspecialidad">
+                        <option value="">Todas las especialidades</option>
+                    </select>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="filtroModalidad">Modalidad</label>
+                    <select id="filtroModalidad">
+                        <option value="">Todas</option>
+                        <option value="Presencial">Presencial</option>
+                        <option value="Virtual">Virtual</option>
+                    </select>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="filtroCosto">Costo máximo (Bs/h)</label>
+                    <input type="number" id="filtroCosto" min="0" step="5" placeholder="Ej: 50">
+                </div>
+
+                <div class="campo-grupo campo-check">
+                    <label class="etiqueta-check">
+                        <input type="checkbox" id="filtroDisponible">
+                        Solo disponibles
+                    </label>
+                </div>
+
+                <div class="campo-grupo campo-accion">
+                    <button type="button" class="btn btn-secundario" id="btnLimpiarFiltros">Limpiar filtros</button>
+                </div>
+            </div>
+
+            <p class="ayuda-interaccion">Haz clic en un tutor para seleccionarlo o doble clic sobre la tarjeta para abrir su perfil completo.</p>
+
+            <div class="grid-tutores" id="listaTutores"></div>
+            <div class="mensaje-vacio oculto" id="mensajeSinTutores">
+                No existen tutores que cumplan con los criterios de búsqueda y filtros seleccionados.
+            </div>
+        </section>
+
+        <div class="layout-doble">
+            <section class="panel" id="seccionPerfil">
+                <h2>Perfil del tutor seleccionado</h2>
+                <div class="perfil-detalle" id="perfilContenido">
+                    <p class="texto-suave">Selecciona un tutor del catálogo para consultar sus datos completos aquí, o haz doble clic en una tarjeta para abrir la vista en ventana.</p>
+                </div>
+            </section>
+
+            <section class="panel" id="seccionFormulario">
+                <h2>Solicitar tutoría</h2>
+                <form id="formSolicitud" novalidate>
+                    <div class="form-grid">
+                        <div class="campo-grupo">
+                            <label for="nombreEstudiante">Nombre del estudiante</label>
+                            <input type="text" id="nombreEstudiante" placeholder="Ingresa tu nombre completo">
+                        </div>
+
+                        <div class="campo-grupo">
+                            <label for="correoEstudiante">Correo electrónico</label>
+                            <input type="email" id="correoEstudiante" placeholder="estudiante@upds.edu.bo">
+                        </div>
+
+                        <div class="campo-grupo campo-completo">
+                            <label for="selectTutor">Tutor seleccionado</label>
+                            <select id="selectTutor">
+                                <option value="">-- Selecciona un tutor --</option>
+                            </select>
+                        </div>
+
+                        <div class="campo-grupo">
+                            <label for="fechaTutoria">Fecha</label>
+                            <input type="date" id="fechaTutoria">
+                        </div>
+
+                        <div class="campo-grupo">
+                            <label for="horaTutoria">Hora</label>
+                            <input type="time" id="horaTutoria">
+                        </div>
+
+                        <div class="campo-grupo">
+                            <label for="modalidadTutoria">Modalidad</label>
+                            <select id="modalidadTutoria">
+                                <option value="">-- Seleccionar --</option>
+                                <option value="Presencial">Presencial</option>
+                                <option value="Virtual">Virtual</option>
+                            </select>
+                        </div>
+
+                        <div class="campo-grupo">
+                            <label for="cantidadHoras">Cantidad de horas</label>
+                            <input type="number" id="cantidadHoras" min="0" step="1" value="1">
+                        </div>
+                    </div>
+
+                    <div class="resumen-costo">
+                        <span>Costo total estimado:</span>
+                        <strong id="costoEstimado">Bs 0</strong>
+                    </div>
+
+                    <div class="alerta oculto" id="mensajeFormulario"></div>
+
+                    <div class="acciones-form">
+                        <button type="submit" class="btn btn-primario" id="btnRegistrar">Registrar solicitud</button>
+                        <button type="button" class="btn btn-secundario" id="btnLimpiarForm">Limpiar</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <section class="panel" id="seccionSolicitudes">
+            <div class="panel-cabecera">
+                <h2>Administración de solicitudes</h2>
+                <div class="resumen-totales">
+                    <span class="pill" id="totalSolicitudes">Solicitudes: 0</span>
+                    <span class="pill pill-destacado" id="costoTotalAcumulado">Costo total activo: Bs 0</span>
+                </div>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table class="tabla-reservas">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Estudiante</th>
+                            <th>Tutor</th>
+                            <th>Fecha y hora</th>
+                            <th>Modalidad</th>
+                            <th>Horas</th>
+                            <th>Costo total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaReservasBody"></tbody>
+                </table>
+            </div>
+            <div class="mensaje-vacio oculto" id="mensajeSinReservas">
+                Aún no se registraron solicitudes de tutoría.
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-fondo oculto" id="modalPerfil">
+        <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+            <div class="modal-cabecera">
+                <h3 id="modalTitulo">Perfil completo del tutor</h3>
+                <button type="button" class="btn-cerrar" id="btnCerrarModal" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-cuerpo" id="modalCuerpo"></div>
+            <div class="modal-pie">
+                <button type="button" class="btn btn-primario" id="btnElegirDesdeModal">Seleccionar para reserva</button>
+                <button type="button" class="btn btn-secundario" id="btnCerrarModalSec">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="pie">
+        <div class="contenedor">
+            <p>TUTORIZA · Actividad 3 - Diseño Web II · Universidad Privada Domingo Savio</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
