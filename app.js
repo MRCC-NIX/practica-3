@@ -75,6 +75,14 @@ let contadorReservaId = 1;
 let codigoTutorSeleccionado = "";
 let codigoTutorModal = "";
 
+// Referencias al DOM para la busqueda y los filtros
+const buscador = document.getElementById("buscador");
+const filtroEspecialidad = document.getElementById("filtroEspecialidad");
+const filtroModalidad = document.getElementById("filtroModalidad");
+const filtroCosto = document.getElementById("filtroCosto");
+const filtroDisponible = document.getElementById("filtroDisponible");
+const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
+
 // Referencias al DOM para catálogo, perfil y ventana modal
 const listaTutores = document.getElementById("listaTutores");
 const contadorTutores = document.getElementById("contadorTutores");
@@ -108,6 +116,24 @@ function cargarOpcionesSelectTutor() {
         opcion.textContent =
             tutor.nombre + " - " + tutor.especialidad + " (" + tutor.obtenerEstadoTexto() + ")";
         selectTutor.appendChild(opcion);
+    }
+}
+
+function cargarOpcionesEspecialidad() {
+    const especialidades = [];
+
+    for (let i = 0; i < tutores.length; i++) {
+        const esp = tutores[i].especialidad;
+        if (!especialidades.includes(esp)) {
+            especialidades.push(esp);
+        }
+    }
+
+    for (let j = 0; j < especialidades.length; j++) {
+        const opcionEsp = document.createElement("option");
+        opcionEsp.value = especialidades[j];
+        opcionEsp.textContent = especialidades[j];
+        filtroEspecialidad.appendChild(opcionEsp);
     }
 }
 
@@ -284,6 +310,108 @@ btnElegirDesdeModal.addEventListener("click", function () {
     }
 });
 
+// en esta parte aplicamos la busqueda dinamica y los filtros combinados
+function aplicarFiltros() {
+    const texto = buscador.value.trim().toLowerCase();
+    const especialidad = filtroEspecialidad.value;
+    const modalidad = filtroModalidad.value;
+    const costoMaximo = filtroCosto.value.trim();
+    const soloDisponibles = filtroDisponible.checked;
+
+    const resultado = [];
+
+    for (let i = 0; i < tutores.length; i++) {
+        const tutor = tutores[i];
+        const coincideTexto =
+            texto === "" ||
+            tutor.nombre.toLowerCase().includes(texto) ||
+            tutor.especialidad.toLowerCase().includes(texto);
+
+        const coincideEspecialidad =
+            especialidad === "" || tutor.especialidad === especialidad;
+
+        const coincideModalidad =
+            modalidad === "" || tutor.modalidad === modalidad;
+
+        const coincideDisponible =
+            !soloDisponibles || tutor.verificarDisponibilidad();
+
+        const coincideCosto =
+            costoMaximo === "" || tutor.costoHora <= Number(costoMaximo);
+
+        if (
+            coincideTexto &&
+            coincideEspecialidad &&
+            coincideModalidad &&
+            coincideDisponible &&
+            coincideCosto
+        ) {
+            resultado.push(tutor);
+        }
+    }
+
+    renderizarTutores(resultado);
+}
+
+// Eventos de la busqueda y los filtros
+buscador.addEventListener("keyup", function () {
+    aplicarFiltros();
+});
+
+buscador.addEventListener("input", function () {
+    aplicarFiltros();
+});
+
+filtroEspecialidad.addEventListener("change", function () {
+    aplicarFiltros();
+});
+
+filtroModalidad.addEventListener("change", function () {
+    aplicarFiltros();
+});
+
+filtroDisponible.addEventListener("change", function () {
+    aplicarFiltros();
+});
+
+filtroCosto.addEventListener("change", function () {
+    aplicarFiltros();
+});
+
+filtroCosto.addEventListener("input", function () {
+    aplicarFiltros();
+});
+
+btnLimpiarFiltros.addEventListener("click", function () {
+    buscador.value = "";
+    filtroEspecialidad.value = "";
+    filtroModalidad.value = "";
+    filtroCosto.value = "";
+    filtroDisponible.checked = false;
+    aplicarFiltros();
+});
+
+// Atajos de teclado: Escape cierra el perfil o limpia la busqueda, "/" enfoca el buscador
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        if (!modalPerfil.classList.contains("oculto")) {
+            cerrarModalPerfil();
+        } else if (document.activeElement === buscador) {
+            buscador.value = "";
+            aplicarFiltros();
+        }
+    }
+
+    if (event.key === "/") {
+        const etiquetaActiva = document.activeElement.tagName;
+        if (etiquetaActiva !== "INPUT" && etiquetaActiva !== "SELECT" && etiquetaActiva !== "TEXTAREA") {
+            event.preventDefault();
+            buscador.focus();
+        }
+    }
+});
+
 // Inicialización del catálogo base
 cargarOpcionesSelectTutor();
-renderizarTutores(tutores);
+cargarOpcionesEspecialidad();
+aplicarFiltros();
